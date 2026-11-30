@@ -157,9 +157,14 @@ def main() -> None:
         *(("nrf52840-ppi-v1", f) for f in ("none", "ppi-channel-disable", "ppi-fork-misroute")),
         *(("nrf52840-uarte-dma-v1", f) for f in ("none", "rx-short-buffer", "rx-pointer-shift")),
         *(("nrf52840-ecb-v1", f) for f in ("none", "plaintext-stuck", "context-redirect")),
+        *(
+            ("nrf52840-clock-v1", f)
+            for f in ("none", "clock-lf-event-missing", "clock-lf-irq-mask")
+        ),
     ):
         label = profile + "-" + fault
         sensor_plan = root / (label + ".plan.json")
+        is_clock = profile == "nrf52840-clock-v1"
         offline(
             "sensor-plan-" + label,
             [
@@ -174,11 +179,11 @@ def main() -> None:
                 "--firmware-sha256",
                 digest(firmware),
                 "--ready-line",
-                "SYNTHETIC_READY",
+                "SIM_NRF_CLOCK_READY v1" if is_clock else "SYNTHETIC_READY",
                 "--build-line",
-                "SYNTHETIC_BUILD",
+                "SIM_NRF_CLOCK_BUILD " + "a" * 64 if is_clock else "SYNTHETIC_BUILD",
                 "--heartbeat-prefix",
-                "SYNTHETIC_SAMPLE",
+                "SIM_NRF_CLOCK_SAMPLE" if is_clock else "SYNTHETIC_SAMPLE",
                 "--output",
                 str(sensor_plan),
             ],
@@ -203,7 +208,7 @@ def main() -> None:
             if item.filename.startswith("sim_runner/") and not item.is_dir():
                 assert (package.parent / item.filename).read_bytes() == archive.read(item)
                 verified += 1
-    assert verified == 42, "Expected 26 modules and sixteen fixed model/host assets"
+    assert verified == 44, "Expected 27 modules and 17 fixed model/host assets"
     report = {
         "ok": True,
         "version": version,

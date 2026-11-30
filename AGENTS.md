@@ -38,6 +38,8 @@ faults retain failed nominal verdicts. START is synchronous in the pinned model;
 do not qualify STOP/ERROR, interrupts/PPI, hardware crypto, security certification,
 key protection, power, side-channel resistance or physical timing. Public test
 keys only; this profile does not recommend ECB for application encryption.
+The fixed CLOCK profile covers HFCLK/LFCLK task-driven state, pending events,
+and guest IRQ0 service with explicit lost LFCLK event and mask controls.
 These sensor controls do not model electrical I2C, NACK/disconnect, conversion
 delay, calibration or physical accuracy. Use
 Renode 1.17 source semantics, not a newer model's registers. Espressif QEMU covers

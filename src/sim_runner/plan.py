@@ -124,9 +124,11 @@ def make_plan(
     timeout: int = 30,
     output_limit: int = 1048576,
     memory_mib: int = 1024,
+    *,
+    minimum_allowed_samples: int = 3,
 ) -> dict:
     for number, low, high, name in (
-        (min_heartbeats, 3, 10000, "min_heartbeats"),
+        (min_heartbeats, minimum_allowed_samples, 10000, "min_heartbeats"),
         (virtual_ms, 1, 10000, "virtual_ms"),
         (timeout, 1, 120, "timeout"),
         (output_limit, 4096, 4 * 1024 * 1024, "output_limit"),

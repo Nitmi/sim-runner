@@ -82,6 +82,11 @@ retain failed nominal verdicts. This tests bounded buffer/peripheral behavior,
 not hardware cryptography, secure key handling or security certification.
 The independent ECB schemas require explicit HIL/Trace/Toolkit adoption.
 
+Local candidate **0.17.0** adds a fixed
+[nRF52840 CLOCK regression](docs/nrf52840-clock.md). It checks guest HFCLK and
+LFCLK start/stop, IRQ0 service, and paused event/status readback. Two fixed
+controls remove the pending LFCLK startup event or mask LFCLK before service.
+
 Release **0.7.0** adds an experimental
 [ESP-EMU 0.50.0 WASM / ESP32-C3 Flash profile](docs/esp-emulator-wasm.md).
 It uses the exact official WASM bundle and hash-bound Node 24.15.0 on Windows;

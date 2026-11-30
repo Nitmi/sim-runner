@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import (
     __version__,
+    clock,
     ecb,
     egu,
     esp_wasm,
@@ -68,6 +69,7 @@ def main(argv=None):
             ppi.PROFILE,
             uarte_dma.PROFILE,
             ecb.PROFILE,
+            clock.PROFILE,
             qemu.PROFILE,
             qemu_flash.PROFILE,
             qemu_s3.PROFILE,
@@ -89,6 +91,7 @@ def main(argv=None):
                     *ppi.FAULTS,
                     *uarte_dma.FAULTS,
                     *ecb.FAULTS,
+                    *clock.FAULTS,
                 )
             )
         ),
@@ -157,10 +160,11 @@ def main(argv=None):
                         ppi.PROFILE,
                         uarte_dma.PROFILE,
                         ecb.PROFILE,
+                        clock.PROFILE,
                     )
                 ),
                 "--fault is required only for GPIO fault, sensor, watchdog, RTC, EGU, "
-                "GPIOTE, PPI, UARTE DMA or ECB",
+                "GPIOTE, PPI, UARTE DMA, ECB or CLOCK",
             )
             common = (
                 args.runtime_lock,
@@ -179,6 +183,8 @@ def main(argv=None):
                     if args.profile == egu.PROFILE
                     else 10
                     if args.profile == rtc.PROFILE
+                    else 2
+                    if args.profile == clock.PROFILE
                     else 16
                     if args.profile
                     in (
@@ -248,11 +254,14 @@ def main(argv=None):
                         ppi.PROFILE,
                         uarte_dma.PROFILE,
                         ecb.PROFILE,
+                        clock.PROFILE,
                     ),
                     "profile/backend differ",
                 )
                 planner = (
-                    ecb.ECBProfile(args.fault).make_plan
+                    clock.ClockProfile(args.fault).make_plan
+                    if args.profile == clock.PROFILE
+                    else ecb.ECBProfile(args.fault).make_plan
                     if args.profile == ecb.PROFILE
                     else uarte_dma.UARTEDMAProfile(args.fault).make_plan
                     if args.profile == uarte_dma.PROFILE
@@ -279,7 +288,14 @@ def main(argv=None):
                 default_ms = (
                     40
                     if args.profile
-                    in (egu.PROFILE, gpiote.PROFILE, ppi.PROFILE, uarte_dma.PROFILE, ecb.PROFILE)
+                    in (
+                        egu.PROFILE,
+                        gpiote.PROFILE,
+                        ppi.PROFILE,
+                        uarte_dma.PROFILE,
+                        ecb.PROFILE,
+                        clock.PROFILE,
+                    )
                     else 162
                     if args.profile == rtc.PROFILE
                     else 82
@@ -331,6 +347,7 @@ def main(argv=None):
                 ppi.PLAN_SCHEMA: ppi.load_plan,
                 uarte_dma.PLAN_SCHEMA: uarte_dma.load_plan,
                 ecb.PLAN_SCHEMA: ecb.load_plan,
+                clock.PLAN_SCHEMA: clock.load_plan,
                 esp_wasm.PLAN_SCHEMA: esp_wasm.load_plan,
             }.get(schema, load_plan)
             result = loader(args.plan, args.sha256)
@@ -357,6 +374,7 @@ def main(argv=None):
                 ppi.REPORT_SCHEMA: ppi.inspect_report,
                 uarte_dma.REPORT_SCHEMA: uarte_dma.inspect_report,
                 ecb.REPORT_SCHEMA: ecb.inspect_report,
+                clock.REPORT_SCHEMA: clock.inspect_report,
                 esp_wasm.REPORT_SCHEMA: esp_wasm.inspect_report,
             }.get(schema, inspect_report)
             result = inspector(
@@ -381,6 +399,7 @@ def main(argv=None):
                 ppi.PLAN_SCHEMA: ppi.run,
                 uarte_dma.PLAN_SCHEMA: uarte_dma.run,
                 ecb.PLAN_SCHEMA: ecb.run,
+                clock.PLAN_SCHEMA: clock.run,
                 esp_wasm.PLAN_SCHEMA: esp_wasm.run,
             }.get(schema, run)
             result = runner(

@@ -1,5 +1,27 @@
 # Handoff
 
+## 2026-11-30 — local 0.17.0 CLOCK start/event/IRQ regression
+
+The new native profile binds a fixed Renode 1.17.0 CLOCK model, 40 ms virtual
+schedule, fixture identity, and five paused snapshots. A mailbox lets the
+guest issue both start tasks before it enables IRQ service. The shared IRQ0
+handler looks at each event and its own interrupt-enable bit. The fixed LFCLK
+lost-event control clears the pending event before service. The fixed LFCLK
+mask control leaves the event pending through service. Both fail the native
+nominal regression while preserving the observed effect.
+
+The model updates clock state synchronously. Acceptance covers the guest
+register/IRQ handshake. Startup latency, frequency, clock propagation and
+physical properties are outside the modeled scenario.
+
+Evidence is in D:/Code/tmp/sim-clock-0170-20261130. The first offline plan
+rejected two IRQ samples because the UART planner default floor was three.
+CLOCK now selects its own internal minimum and retains two required samples.
+Native nominal, event-missing, IRQ-mask, and guest IRQ-disabled runs completed
+with the expected outcomes. Saved reports replayed offline. Both Python
+3.11 and 3.13 passed 701 tests. See the external receipts for the final
+package and installed-run checks.
+
 ## 2026-11-20 — local0.16.0 ECB AES128 known-answer regression
 
 Branch feat/nrf52840-ecb starts at published0.15 source1d185ec695340410def3c5620c9d486d1625d644.
