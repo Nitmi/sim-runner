@@ -33,6 +33,8 @@ def inspect_report(path: Path, expected: str, *, profile=None) -> dict:
         "backend.stderr.bin",
         "uart.bin",
     }
+    fixed_inputs = getattr(profile, "FIXED_INPUTS", {})
+    allowed.update(fixed_inputs)
     require(set(artifacts) <= allowed, "unexpected artifact name")
     require(
         {
@@ -42,15 +44,21 @@ def inspect_report(path: Path, expected: str, *, profile=None) -> dict:
             "firmware.bin",
             "run.resc",
             "renode.config",
+            *fixed_inputs,
         }
         <= set(artifacts),
         "missing input evidence",
     )
     loaded = {}
     for name, record in artifacts.items():
-        data = bound(path.parent / name, record["sha256"], 16 * 1024 * 1024)
+        limit = len(fixed_inputs[name]) if name in fixed_inputs else 16 * 1024 * 1024
+        data = bound(path.parent / name, record["sha256"], limit)
         require(len(data) == record["bytes"], "artifact size mismatch")
         loaded[name] = data
+    require(
+        all(loaded[name] == data for name, data in fixed_inputs.items()),
+        "profile fixture bytes differ",
+    )
     # Bind new configuration to the recorded original run location. Pure paths
     # keep copied evidence portable without opening that location, even on POSIX.
     config_path = artifacts["renode.config"]["path"]

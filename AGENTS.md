@@ -40,6 +40,10 @@ key protection, power, side-channel resistance or physical timing. Public test
 keys only; this profile does not recommend ECB for application encryption.
 The fixed CLOCK profile covers HFCLK/LFCLK task-driven state, pending events,
 and guest IRQ0 service with explicit lost LFCLK event and mask controls.
+The fixed PDM profile uses synthetic stereo PCM, four words in guarded RAM,
+and guest END IRQ29 with explicit short-MAXCNT and channel-swap controls.
+STOPPED can coexist with further model writes. PDM acceptance covers only the
+fixed buffer layout, event evidence and guest IRQ.
 These sensor controls do not model electrical I2C, NACK/disconnect, conversion
 delay, calibration or physical accuracy. Use
 Renode 1.17 source semantics, not a newer model's registers. Espressif QEMU covers

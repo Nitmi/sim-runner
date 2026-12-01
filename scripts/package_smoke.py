@@ -161,10 +161,12 @@ def main() -> None:
             ("nrf52840-clock-v1", f)
             for f in ("none", "clock-lf-event-missing", "clock-lf-irq-mask")
         ),
+        *(("nrf52840-pdm-v1", f) for f in ("none", "pdm-short-maxcnt", "pdm-channel-swap")),
     ):
         label = profile + "-" + fault
         sensor_plan = root / (label + ".plan.json")
         is_clock = profile == "nrf52840-clock-v1"
+        is_pdm = profile == "nrf52840-pdm-v1"
         offline(
             "sensor-plan-" + label,
             [
@@ -179,11 +181,23 @@ def main() -> None:
                 "--firmware-sha256",
                 digest(firmware),
                 "--ready-line",
-                "SIM_NRF_CLOCK_READY v1" if is_clock else "SYNTHETIC_READY",
+                "SIM_NRF_CLOCK_READY v1"
+                if is_clock
+                else "SIM_NRF_PDM_READY v1"
+                if is_pdm
+                else "SYNTHETIC_READY",
                 "--build-line",
-                "SIM_NRF_CLOCK_BUILD " + "a" * 64 if is_clock else "SYNTHETIC_BUILD",
+                "SIM_NRF_CLOCK_BUILD " + "a" * 64
+                if is_clock
+                else "SIM_NRF_PDM_BUILD " + "a" * 64
+                if is_pdm
+                else "SYNTHETIC_BUILD",
                 "--heartbeat-prefix",
-                "SIM_NRF_CLOCK_SAMPLE" if is_clock else "SYNTHETIC_SAMPLE",
+                "SIM_NRF_CLOCK_SAMPLE"
+                if is_clock
+                else "SIM_NRF_PDM_SAMPLE"
+                if is_pdm
+                else "SYNTHETIC_SAMPLE",
                 "--output",
                 str(sensor_plan),
             ],
@@ -208,7 +222,7 @@ def main() -> None:
             if item.filename.startswith("sim_runner/") and not item.is_dir():
                 assert (package.parent / item.filename).read_bytes() == archive.read(item)
                 verified += 1
-    assert verified == 44, "Expected 27 modules and 17 fixed model/host assets"
+    assert verified == 46, "Expected 28 modules and 18 fixed model/host assets"
     report = {
         "ok": True,
         "version": version,

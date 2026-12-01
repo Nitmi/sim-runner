@@ -52,6 +52,8 @@ def run(plan_path: Path, expected: str, directory: Path, *, profile=None) -> dic
     )
     (directory / "firmware.bin").write_bytes(image)
     (directory / "model.repl").write_bytes(model)
+    for name, data in getattr(profile, "FIXED_INPUTS", {}).items():
+        (directory / name).write_bytes(data)
     (directory / "run.resc").write_text(
         (script if profile is None else profile.script)(plan["virtual_ms"]),
         encoding="utf-8",
@@ -120,6 +122,8 @@ def run(plan_path: Path, expected: str, directory: Path, *, profile=None) -> dic
         runtime(lock_path, plan["runtime_lock"]["sha256"])
         bound(Path(plan["firmware"]["path"]), plan["firmware"]["sha256"], 1024 * 1024)
         bound(model_path, plan["model_sha256"], 16384)
+        for name, data in getattr(profile, "FIXED_INPUTS", {}).items():
+            bound(directory / name, sha(data), len(data))
         current = True
     except (SimError, OSError) as error:
         errors.append({"code": "INPUT_CHANGED", "message": str(error)})

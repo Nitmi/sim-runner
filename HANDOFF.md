@@ -1,5 +1,22 @@
 # Handoff
 
+## 2026-12-01 — local 0.18.0 PDM buffer and END interrupt regression
+
+The native profile stages two fixed PCM files and binds them as run artifacts.
+It requires matching paused register and guarded RAM snapshots plus one guest
+IRQ29 sample containing the exception vector and the END latch before and after
+clear. Short MAXCNT and channel swap retain failed nominal verdicts. Absent IRQ
+or mismatched BUILD leave the effect unknown. Offline inspection reads relocated
+reports and checks fixture bytes as well as captured evidence and verdicts.
+
+The initial probe firmware had a 184-byte vector table and the native planner
+rejected its Reset address. Padding the table to 256 bytes preserves IRQ29 and
+the shared vector check. Renode 1.17 can keep writing after setting STOPPED.
+The fixed model script sets MAXCNT to zero during teardown.
+The package verifier's synthetic archive gained two entries. Update both
+its member inventory and its explicit member count when adding a profile.
+Local native and package evidence is in D:/Code/tmp/sim-pdm-0180-20261201.
+
 ## 2026-11-30 — local 0.17.0 CLOCK start/event/IRQ regression
 
 The new native profile binds a fixed Renode 1.17.0 CLOCK model, 40 ms virtual
